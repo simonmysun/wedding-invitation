@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>婚礼请柬</title>
+    <style>
+      @font-face {
+        font-family: "fz-fw-zhuzi-gudian-smc-jw";
+        src: URL("./assets/FZFWZhuZGDSMCJW.TTF") format("truetype");
+      }
+      @media print {
+        body {
+          margin: 0;
+          padding: 0;
+        }
+
+        .page {
+          page-break-after: always;
+          page-break-inside: avoid;
+        }
+
+        .page:last-child {
+          page-break-after: auto;
+        }
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        xoutline: 1px solid #f00;
+      }
+
+      body {
+        font-family: "fz-fw-zhuzi-gudian-smc-jw";
+        margin: 0;
+        padding: 0;
+        color: #dabaaa;
+      }
+
+      .page {
+        width: 148mm; /* A6 width */
+        height: 210mm; /* A6 height */
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        overflow: hidden;
+      }
+
+      .page-1 {
+        background-image: url("./assets/bg1.jpg");
+        /* 第一页背景图片路径 */
+      }
+
+      .page-2 {
+        background-image: url("./assets/bg2.jpg");
+        /* 第二页背景图片路径 */
+      }
+
+      .expand {
+        height: 80mm;
+      }
+
+      p {
+        font-size: 18pt;
+        line-height: 1.4;
+      }
+
+      .name {
+        font-size: 22pt;
+      }
+
+      .guest-names {
+        height: 25mm;
+        width: 148mm;
+        display: flex;
+        flex-wrap: wrap;
+        padding: 0 0;
+        align-content: center;
+        gap: 10px 40px;
+        justify-content: center;
+      }
+      .name-with-anrede {
+        font-size: 18pt;
+        text-align: center;
+      }
+
+      .invitation-text {
+        text-align: center;
+      }
+
+      .footer {
+        text-align: right;
+        margin-right: 20px;
+        font-size: 16pt;
+      }
+
+      table {
+        font-size: 22pt;
+        text-align: center;
+        width: 100mm;
+        margin: 10px 0;
+      }
+
+      .detail-text {
+        font-size: 22pt;
+        text-align: center;
+      }
+
+      /* 预览模式样式 */
+      @media screen {
+        body {
+          background: #f5f5f5;
+          padding: 20px;
+          display: flex;
+          gap: 20px;
+          justify-content: center;
+          align-items: flex-start;
+          min-height: 100vh;
+        }
+
+        .page {
+          border: 1px solid #ddd;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page page-1">
+      <div class="content">
+        <div class="expand"></div>
+        <p class="invitation-text">
+          谨定于{{ wedding_date }}为<br />
+          <span class="name">{{ groom.name }}</span> {{ groom.anrede }} 暨
+          <span class="name">{{ bride.name }}</span> {{ bride.anrede }}<br />
+          举行结婚典礼，敬备喜筵<br />
+          恭候<br />
+        </p>
+        <div class="guest-names">
+          {% for guest in guests %}
+          <div class="name-with-anrede">
+            <span class="name">{{ guest.name }}</span> {{ guest.anrede }}
+          </div>
+          {% endfor %}
+        </div>
+        <p class="invitation-text">
+          台驾光临<br />
+          为妥善安排席位，敬请于<br />
+          {{ RsvpDate }}前<br />
+          赐复至<br />
+          <span class="rsvp-contact">{{ RsvpContact }}</span><br />
+          {{ invitor }}敬邀
+        </p>
+        <p class="footer">具体时间表与地址见下页</p>
+      </div>
+    </div>
+
+    <!-- 第二页 -->
+    <div class="page page-2">
+      <div class="content">
+        <p class="detail-text">婚礼流程安排</p>
+        <table>
+          <tr>
+            <td>10:00-11:30</td>
+            <td>迎宾</td>
+          </tr>
+          <tr>
+            <td>11:30-12:00</td>
+            <td>婚礼庆典</td>
+          </tr>
+          <tr>
+            <td>12:00-14:00</td>
+            <td>喜宴</td>
+          </tr>
+        </table>
+        <p class="detail-text">
+          地址<br />
+          虚构市示例区假路 123 号<br />
+          虚构大酒店<br />
+          二楼宴会厅
+        </p>
+      </div>
+    </div>
+    <script src="./assets/liquid.min.js"></script>
+    <script>
+      function generateRandomString(length) {
+        const characters = "abcdef0123456789";
+        let result = "";
+        const charactersLength = characters.length;
+        for (let i = 0; i < length; i++) {
+          result += characters.charAt(
+            Math.floor(Math.random() * charactersLength)
+          );
+        }
+        return result;
+      }
+
+      // Example usage:
+      // const randomString = generateRandomString(10); // Generates a 10-character random string
+      // console.log(randomString);
+      const targetDom = document.querySelector(".page-1");
+      const template = targetDom.innerHTML;
+      fetch("meta.json")
+        .then((res) => res.json())
+        .then((meta) => {
+          fetch("guests.csv")
+            .then((res) => res.text())
+            .then((res) => res.split("\n").map((l) => l.split(",")))
+            .then(async (res) => {
+              for (let l of res) {
+                const guests = [];
+                for (let i = 0; i < l.length; i += 2) {
+                  guests.push({
+                    name: l[i],
+                    anrede: l[i + 1],
+                  });
+                }
+                const data = {
+                  ...meta,
+                  guests: guests,
+                };
+                data.guests = data.guests.map((g) => ({
+                  name:
+                    g.name.length > 2
+                      ? g.name
+                      : g.name.split("").join("&#x3000;"),
+                  anrede: g.anrede,
+                }));
+                const engine = new Liquid();
+                await engine
+                  .parseAndRender(template, data)
+                  .then((html) => (targetDom.innerHTML = html));
+                document.title = `婚礼请柬.${data.groom.name}.${data.bride.name}.${generateRandomString(6)}`;
+                print();
+              }
+            });
+        });
+    </script>
+  </body>
+</html>
